@@ -1,0 +1,2096 @@
+[
+ {
+  "id": "bigo",
+  "title": "Big-O Notation",
+  "emoji": "⏱️",
+  "intro": "Big-O notation describes how the running time or memory of an algorithm grows as the input size n grows. It ignores constants and lower-order terms, so it tells you about scalability rather than exact speed.",
+  "keyPoints": [
+   "Measures growth rate, not exact time",
+   "Drop constants and lower-order terms: 3n + 10 is O(n)",
+   "Usually analyse the worst case unless told otherwise",
+   "Space complexity counts the extra memory an algorithm uses"
+  ],
+  "complexity": [
+   "Constant|O(1)",
+   "Logarithmic|O(log n)",
+   "Linear|O(n)",
+   "Linearithmic|O(n log n)",
+   "Quadratic|O(n²)",
+   "Exponential|O(2ⁿ)"
+  ],
+  "code": "fun hasDuplicate(a: IntArray): Boolean {\n    val seen = HashSet<Int>()   // O(n) extra space\n    for (x in a) {              // O(n) time\n        if (!seen.add(x)) return true\n    }\n    return false\n}",
+  "questions": [
+   {
+    "q": "What is the time complexity of binary search on a sorted array?",
+    "o": [
+     "O(n)",
+     "O(log n)",
+     "O(n log n)",
+     "O(1)"
+    ],
+    "a": 1,
+    "e": "Each step halves the search space, so about log₂ n steps are needed."
+   },
+   {
+    "q": "Which growth rate is the best (slowest growing) for large n?",
+    "o": [
+     "O(n²)",
+     "O(2ⁿ)",
+     "O(n log n)",
+     "O(log n)"
+    ],
+    "a": 3,
+    "e": "log n grows far more slowly than the other options."
+   },
+   {
+    "q": "Simplify O(3n² + 5n + 20).",
+    "o": [
+     "O(n)",
+     "O(n²)",
+     "O(3n²)",
+     "O(n³)"
+    ],
+    "a": 1,
+    "e": "Drop constants and lower-order terms. The n² term dominates."
+   },
+   {
+    "q": "Two nested loops that each run n times give what time complexity?",
+    "o": [
+     "O(n)",
+     "O(2n)",
+     "O(n²)",
+     "O(log n)"
+    ],
+    "a": 2,
+    "e": "The inner loop runs n times for each of the n outer iterations: n × n."
+   },
+   {
+    "q": "A function allocates a new array of size n. Its extra space complexity is:",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n²)"
+    ],
+    "a": 2,
+    "e": "Memory use grows linearly with n."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "arrays",
+  "title": "Arrays",
+  "emoji": "📚",
+  "intro": "An array stores elements in contiguous memory, so any element can be reached directly by its index. Reads are very fast, but inserting or deleting in the middle means shifting every element after it.",
+  "keyPoints": [
+   "Index access is O(1)",
+   "Fixed size; dynamic arrays (ArrayList) resize automatically",
+   "Inserting or deleting in the middle is O(n)",
+   "Contiguous memory gives great cache locality"
+  ],
+  "complexity": [
+   "Access|O(1)",
+   "Search|O(n)",
+   "Append (amortised)|O(1)",
+   "Insert in middle|O(n)",
+   "Delete in middle|O(n)"
+  ],
+  "code": "// Two pointers: reverse in place\nfun reverse(a: IntArray) {\n    var l = 0\n    var r = a.lastIndex\n    while (l < r) {\n        val t = a[l]; a[l] = a[r]; a[r] = t\n        l++; r--\n    }\n}",
+  "questions": [
+   {
+    "q": "Accessing arr[i] takes:",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n²)"
+    ],
+    "a": 0,
+    "e": "The address is computed directly from the base address and the index."
+   },
+   {
+    "q": "Inserting an element at the beginning of an array of n elements costs:",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "a": 2,
+    "e": "Every existing element has to shift one position to the right."
+   },
+   {
+    "q": "Why is appending to a dynamic array O(1) amortised?",
+    "o": [
+     "It never resizes",
+     "It doubles capacity occasionally, spreading the copy cost",
+     "It uses linked nodes",
+     "It sorts on insert"
+    ],
+    "a": 1,
+    "e": "Resizes are rare enough that the average cost per append stays constant."
+   },
+   {
+    "q": "Which technique moves two indices toward each other on a sorted array?",
+    "o": [
+     "Sliding window",
+     "Two pointers",
+     "Memoization",
+     "Backtracking"
+    ],
+    "a": 1,
+    "e": "Two pointers lets you scan from both ends in a single O(n) pass."
+   },
+   {
+    "q": "What is the best time to find the maximum of an unsorted array?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "a": 2,
+    "e": "You have to look at every element at least once."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "linkedlists",
+  "title": "Linked Lists",
+  "emoji": "🔗",
+  "intro": "A linked list is a chain of nodes, each holding a value and a reference to the next node. Nodes can live anywhere in memory, so inserting or removing is cheap once you have the position, but reaching the i-th element means walking the chain.",
+  "keyPoints": [
+   "No random access: reaching index i is O(n)",
+   "Insert or delete at the head in O(1)",
+   "Doubly linked lists also store a prev pointer",
+   "Classic tricks: fast/slow pointers, reversal, dummy head"
+  ],
+  "complexity": [
+   "Access|O(n)",
+   "Search|O(n)",
+   "Insert at head|O(1)",
+   "Insert after a node|O(1)",
+   "Delete at head|O(1)"
+  ],
+  "code": "class Node(var value: Int, var next: Node? = null)\n\nfun reverse(head: Node?): Node? {\n    var prev: Node? = null\n    var cur = head\n    while (cur != null) {\n        val next = cur.next\n        cur.next = prev\n        prev = cur\n        cur = next\n    }\n    return prev\n}",
+  "questions": [
+   {
+    "q": "Worst-case time to access the k-th node of a singly linked list?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n²)"
+    ],
+    "a": 2,
+    "e": "You must follow next pointers from the head, up to n of them."
+   },
+   {
+    "q": "Which technique detects a cycle using O(1) extra space?",
+    "o": [
+     "A hash set of nodes",
+     "Fast and slow pointers",
+     "Recursion",
+     "Binary search"
+    ],
+    "a": 1,
+    "e": "Floyd's algorithm: with a cycle, the fast pointer eventually meets the slow one."
+   },
+   {
+    "q": "What is the main advantage of a linked list over an array?",
+    "o": [
+     "Faster random access",
+     "Less memory per element",
+     "Cheap insertion or removal at a known position",
+     "Better cache locality"
+    ],
+    "a": 2,
+    "e": "No shifting is needed; you just rewire pointers."
+   },
+   {
+    "q": "How many pointers do you typically track to reverse a singly linked list iteratively?",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "a": 2,
+    "e": "prev, cur and next."
+   },
+   {
+    "q": "What extra field does a doubly linked node have?",
+    "o": [
+     "A hash",
+     "A prev pointer",
+     "A size counter",
+     "An index"
+    ],
+    "a": 1,
+    "e": "The prev pointer allows walking backwards and O(1) deletion of a given node."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "stacksqueues",
+  "title": "Stacks & Queues",
+  "emoji": "🥞",
+  "intro": "A stack is LIFO (last in, first out) and a queue is FIFO (first in, first out). Both restrict where you add and remove elements, which is what makes them ideal for undo history, parsing and scheduling.",
+  "keyPoints": [
+   "Stack: push, pop and peek at one end",
+   "Queue: enqueue at the back, dequeue at the front",
+   "A deque supports both ends",
+   "Stacks power recursion, DFS and bracket matching; queues power BFS"
+  ],
+  "complexity": [
+   "Push / Pop|O(1)",
+   "Enqueue / Dequeue|O(1)",
+   "Peek|O(1)",
+   "Search|O(n)"
+  ],
+  "code": "fun isBalanced(s: String): Boolean {\n    val stack = ArrayDeque<Char>()\n    val pairs = mapOf(')' to '(', ']' to '[', '}' to '{')\n    for (c in s) {\n        if (c in pairs.values) stack.addLast(c)\n        else if (c in pairs && stack.removeLastOrNull() != pairs[c]) return false\n    }\n    return stack.isEmpty()\n}",
+  "questions": [
+   {
+    "q": "Which ordering does a stack follow?",
+    "o": [
+     "FIFO",
+     "LIFO",
+     "Sorted",
+     "Random"
+    ],
+    "a": 1,
+    "e": "The last element pushed is the first one popped."
+   },
+   {
+    "q": "Which data structure does BFS use?",
+    "o": [
+     "Stack",
+     "Queue",
+     "Heap",
+     "Trie"
+    ],
+    "a": 1,
+    "e": "BFS visits nodes level by level, which needs first-in, first-out order."
+   },
+   {
+    "q": "Which problem is a classic use of a stack?",
+    "o": [
+     "Shortest path in an unweighted graph",
+     "Matching brackets",
+     "Level-order traversal",
+     "Round-robin scheduling"
+    ],
+    "a": 1,
+    "e": "Each closing bracket must match the most recent unmatched opening bracket."
+   },
+   {
+    "q": "After push(1), push(2), push(3), pop(), what does peek() return?",
+    "o": [
+     "1",
+     "2",
+     "3",
+     "Empty"
+    ],
+    "a": 1,
+    "e": "pop removes 3, leaving 2 on top."
+   },
+   {
+    "q": "After enqueue(A), enqueue(B), enqueue(C), dequeue(), which element is at the front?",
+    "o": [
+     "A",
+     "B",
+     "C",
+     "Empty"
+    ],
+    "a": 1,
+    "e": "A was removed first, so B is now at the front."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "hashtables",
+  "title": "Hash Tables",
+  "emoji": "🗝️",
+  "intro": "A hash table maps keys to values by running each key through a hash function to pick a bucket. Lookups, inserts and deletes are O(1) on average, which makes it the go-to structure for counting, caching and removing duplicates.",
+  "keyPoints": [
+   "A hash function turns a key into a bucket index",
+   "Collisions are handled by chaining or open addressing",
+   "A high load factor triggers a resize (rehash)",
+   "A plain HashMap guarantees no ordering"
+  ],
+  "complexity": [
+   "Lookup (average)|O(1)",
+   "Insert (average)|O(1)",
+   "Delete (average)|O(1)",
+   "Worst case, all collide|O(n)"
+  ],
+  "code": "// Two Sum in O(n)\nfun twoSum(nums: IntArray, target: Int): IntArray? {\n    val seen = HashMap<Int, Int>()   // value -> index\n    for ((i, x) in nums.withIndex()) {\n        val j = seen[target - x]\n        if (j != null) return intArrayOf(j, i)\n        seen[x] = i\n    }\n    return null\n}",
+  "questions": [
+   {
+    "q": "What is it called when two keys hash to the same bucket?",
+    "o": [
+     "A collision",
+     "An overflow",
+     "An underflow",
+     "A rotation"
+    ],
+    "a": 0,
+    "e": "Hash tables need a strategy such as chaining to handle collisions."
+   },
+   {
+    "q": "Average time of HashMap.get(key)?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "a": 0,
+    "e": "The hash jumps straight to the right bucket."
+   },
+   {
+    "q": "Which is a collision-handling strategy?",
+    "o": [
+     "Chaining",
+     "Rotation",
+     "Partitioning",
+     "Memoization"
+    ],
+    "a": 0,
+    "e": "Chaining stores colliding entries in a list inside the bucket."
+   },
+   {
+    "q": "Why does a hash table resize when the load factor gets high?",
+    "o": [
+     "To sort the keys",
+     "To keep buckets short and operations fast",
+     "To free memory",
+     "To shrink the keys"
+    ],
+    "a": 1,
+    "e": "More buckets means fewer collisions per bucket."
+   },
+   {
+    "q": "Which problem is best solved with a hash map?",
+    "o": [
+     "Finding two numbers that add up to a target",
+     "Sorting in place",
+     "Finding a tree's height",
+     "Traversing a grid in order"
+    ],
+    "a": 0,
+    "e": "Storing seen values lets you check for the complement in O(1)."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "trees",
+  "title": "Binary Trees & BSTs",
+  "emoji": "🌳",
+  "intro": "A tree is a hierarchy of nodes with one root and no cycles. A binary tree allows at most two children per node. A binary search tree (BST) keeps smaller values on the left and larger values on the right, which makes search fast when the tree is balanced.",
+  "keyPoints": [
+   "Depth-first traversals: inorder, preorder, postorder",
+   "Level-order traversal is breadth-first and uses a queue",
+   "Inorder traversal of a BST gives sorted order",
+   "A skewed tree degrades to O(n)"
+  ],
+  "complexity": [
+   "BST search (balanced)|O(log n)",
+   "BST insert (balanced)|O(log n)",
+   "BST search (skewed)|O(n)",
+   "Any traversal|O(n)"
+  ],
+  "code": "class TreeNode(val v: Int, var left: TreeNode? = null, var right: TreeNode? = null)\n\nfun height(n: TreeNode?): Int =\n    if (n == null) 0 else 1 + maxOf(height(n.left), height(n.right))\n\nfun inorder(n: TreeNode?, out: MutableList<Int>) {\n    if (n == null) return\n    inorder(n.left, out); out.add(n.v); inorder(n.right, out)\n}",
+  "questions": [
+   {
+    "q": "Inorder traversal of a BST visits keys in what order?",
+    "o": [
+     "Random",
+     "Ascending",
+     "Descending",
+     "Level by level"
+    ],
+    "a": 1,
+    "e": "Left subtree, node, right subtree gives sorted ascending order."
+   },
+   {
+    "q": "Which traversal uses a queue?",
+    "o": [
+     "Inorder",
+     "Preorder",
+     "Postorder",
+     "Level-order"
+    ],
+    "a": 3,
+    "e": "Level-order is BFS, which processes nodes first in, first out."
+   },
+   {
+    "q": "Worst-case search time in a BST?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "a": 2,
+    "e": "A skewed tree behaves like a linked list."
+   },
+   {
+    "q": "In a preorder traversal, when is the root visited?",
+    "o": [
+     "Before its subtrees",
+     "Between its subtrees",
+     "After its subtrees",
+     "Never"
+    ],
+    "a": 0,
+    "e": "Preorder is node, left, right."
+   },
+   {
+    "q": "Maximum number of nodes in a binary tree of height h (a single node has height 0)?",
+    "o": [
+     "2h",
+     "2^h",
+     "2^(h+1) − 1",
+     "h²"
+    ],
+    "a": 2,
+    "e": "Each level doubles: 1 + 2 + 4 + … + 2^h = 2^(h+1) − 1."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "heaps",
+  "title": "Heaps & Priority Queues",
+  "emoji": "🏔️",
+  "intro": "A heap is a complete binary tree stored in an array where every parent is ordered relative to its children. In a min-heap the smallest element is always at the root, which makes a heap the standard way to build a priority queue.",
+  "keyPoints": [
+   "Min-heap: parent ≤ children; max-heap: parent ≥ children",
+   "With 0-based indexing, the children of i are 2i + 1 and 2i + 2",
+   "Push and pop move elements up or down in O(log n)",
+   "Building a heap from n items takes O(n)"
+  ],
+  "complexity": [
+   "Peek min|O(1)",
+   "Push|O(log n)",
+   "Pop min|O(log n)",
+   "Build heap|O(n)",
+   "Search|O(n)"
+  ],
+  "code": "// Top-k largest with a min-heap of size k\nfun topK(nums: IntArray, k: Int): List<Int> {\n    val heap = java.util.PriorityQueue<Int>()\n    for (x in nums) {\n        heap.add(x)\n        if (heap.size > k) heap.poll()\n    }\n    return heap.sorted()\n}",
+  "questions": [
+   {
+    "q": "Where is the smallest element in a min-heap?",
+    "o": [
+     "At the root",
+     "At a leaf",
+     "In the middle",
+     "At the last index"
+    ],
+    "a": 0,
+    "e": "Every parent is smaller than its children, so the minimum sits at the top."
+   },
+   {
+    "q": "Time to remove the minimum from a binary heap?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "a": 1,
+    "e": "The last element moves to the root and sinks down one level at a time."
+   },
+   {
+    "q": "In a 0-indexed array heap, where is the left child of index i?",
+    "o": [
+     "i + 1",
+     "2i",
+     "2i + 1",
+     "i / 2"
+    ],
+    "a": 2,
+    "e": "Children are at 2i + 1 and 2i + 2."
+   },
+   {
+    "q": "Which structure is the usual choice for a priority queue?",
+    "o": [
+     "Stack",
+     "Heap",
+     "Linked list",
+     "Hash table"
+    ],
+    "a": 1,
+    "e": "A heap gives O(log n) insert and remove-min."
+   },
+   {
+    "q": "Finding the k largest of n numbers with a size-k min-heap costs:",
+    "o": [
+     "O(n)",
+     "O(n log k)",
+     "O(n log n)",
+     "O(k²)"
+    ],
+    "a": 1,
+    "e": "Each of the n elements causes at most one O(log k) heap operation."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "graphs",
+  "title": "Graphs",
+  "emoji": "🕸️",
+  "intro": "A graph is a set of vertices connected by edges, which can be directed or undirected, weighted or unweighted. Graphs model networks, maps and dependencies. They are usually stored as adjacency lists and explored with BFS or DFS.",
+  "keyPoints": [
+   "Adjacency list uses O(V + E) space; a matrix uses O(V²)",
+   "BFS finds shortest paths in unweighted graphs",
+   "DFS helps with cycles, components and topological sort",
+   "Dijkstra handles non-negative weights"
+  ],
+  "complexity": [
+   "BFS / DFS|O(V + E)",
+   "Dijkstra (heap)|O((V+E) log V)",
+   "Topological sort|O(V + E)",
+   "Adjacency matrix space|O(V²)"
+  ],
+  "code": "fun bfs(g: Map<Int, List<Int>>, start: Int): List<Int> {\n    val seen = mutableSetOf(start)\n    val q = ArrayDeque(listOf(start))\n    val order = mutableListOf<Int>()\n    while (q.isNotEmpty()) {\n        val u = q.removeFirst()\n        order.add(u)\n        for (v in g[u].orEmpty()) if (seen.add(v)) q.addLast(v)\n    }\n    return order\n}",
+  "questions": [
+   {
+    "q": "Which traversal finds shortest paths in an unweighted graph?",
+    "o": [
+     "DFS",
+     "BFS",
+     "Inorder",
+     "Binary search"
+    ],
+    "a": 1,
+    "e": "BFS reaches every node by the fewest possible edges first."
+   },
+   {
+    "q": "Time complexity of BFS on an adjacency list?",
+    "o": [
+     "O(V)",
+     "O(E)",
+     "O(V + E)",
+     "O(V²)"
+    ],
+    "a": 2,
+    "e": "Every vertex and every edge is processed once."
+   },
+   {
+    "q": "Topological sorting requires the graph to be:",
+    "o": [
+     "A DAG",
+     "A tree",
+     "Undirected",
+     "Complete"
+    ],
+    "a": 0,
+    "e": "A directed acyclic graph has a valid dependency order; cycles make it impossible."
+   },
+   {
+    "q": "Which representation suits a sparse graph?",
+    "o": [
+     "Adjacency matrix",
+     "Adjacency list",
+     "Both are equal",
+     "Neither"
+    ],
+    "a": 1,
+    "e": "A list needs O(V + E) space, a matrix needs O(V²)."
+   },
+   {
+    "q": "Dijkstra's algorithm fails when the graph has:",
+    "o": [
+     "Directed edges",
+     "Negative edge weights",
+     "Disconnected parts",
+     "Parallel edges"
+    ],
+    "a": 1,
+    "e": "It assumes that a finalized distance can never be improved, which negative weights break."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "sorting",
+  "title": "Sorting",
+  "emoji": "📊",
+  "intro": "Sorting arranges elements in order and underpins binary search, merging and many interview patterns. Simple sorts like bubble and insertion are O(n²), while merge sort, heap sort and quicksort reach O(n log n).",
+  "keyPoints": [
+   "Comparison sorts cannot beat O(n log n) in general",
+   "Merge sort is stable and uses O(n) extra space",
+   "Quicksort is O(n log n) on average but O(n²) in the worst case",
+   "A sort is stable if equal keys keep their original order"
+  ],
+  "complexity": [
+   "Bubble / Insertion|O(n²)",
+   "Merge sort|O(n log n)",
+   "Quicksort (average)|O(n log n)",
+   "Heap sort|O(n log n)",
+   "Counting sort|O(n + k)"
+  ],
+  "code": "fun mergeSort(a: List<Int>): List<Int> {\n    if (a.size <= 1) return a\n    val mid = a.size / 2\n    val l = mergeSort(a.subList(0, mid))\n    val r = mergeSort(a.subList(mid, a.size))\n    val out = ArrayList<Int>(a.size)\n    var i = 0; var j = 0\n    while (i < l.size && j < r.size) out.add(if (l[i] <= r[j]) l[i++] else r[j++])\n    while (i < l.size) out.add(l[i++])\n    while (j < r.size) out.add(r[j++])\n    return out\n}",
+  "questions": [
+   {
+    "q": "Which sort is guaranteed O(n log n) and stable?",
+    "o": [
+     "Quicksort",
+     "Merge sort",
+     "Selection sort",
+     "Heap sort"
+    ],
+    "a": 1,
+    "e": "Merge sort always splits evenly and preserves the order of equal keys."
+   },
+   {
+    "q": "Worst-case time of quicksort?",
+    "o": [
+     "O(n)",
+     "O(n log n)",
+     "O(n²)",
+     "O(log n)"
+    ],
+    "a": 2,
+    "e": "Consistently bad pivots produce unbalanced partitions."
+   },
+   {
+    "q": "What does it mean for a sort to be stable?",
+    "o": [
+     "It never crashes",
+     "Equal elements keep their relative order",
+     "It uses constant space",
+     "It only works on sorted input"
+    ],
+    "a": 1,
+    "e": "This matters when sorting records by multiple keys."
+   },
+   {
+    "q": "Which sort is a good choice for a small, nearly sorted array?",
+    "o": [
+     "Insertion sort",
+     "Merge sort",
+     "Heap sort",
+     "Radix sort"
+    ],
+    "a": 0,
+    "e": "Insertion sort approaches O(n) when few elements are out of place."
+   },
+   {
+    "q": "What is the lower bound for comparison-based sorting?",
+    "o": [
+     "Ω(n)",
+     "Ω(n log n)",
+     "Ω(n²)",
+     "Ω(log n)"
+    ],
+    "a": 1,
+    "e": "A decision tree with n! leaves has height at least log₂(n!), which is Ω(n log n)."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "binarysearch",
+  "title": "Binary Search",
+  "emoji": "🔍",
+  "intro": "Binary search finds a target in a sorted collection by repeatedly checking the middle and discarding half of the remaining range. The same idea works on any monotonic condition, such as finding the smallest value that passes a check.",
+  "keyPoints": [
+   "Requires sorted or monotonic data",
+   "Each step halves the search range",
+   "Watch the loop bounds: l <= r versus l < r",
+   "Use mid = l + (r - l) / 2 to avoid overflow"
+  ],
+  "complexity": [
+   "Search|O(log n)",
+   "Needs sorted input|Yes",
+   "Space (iterative)|O(1)",
+   "Space (recursive)|O(log n)"
+  ],
+  "code": "fun binarySearch(a: IntArray, target: Int): Int {\n    var l = 0\n    var r = a.lastIndex\n    while (l <= r) {\n        val mid = l + (r - l) / 2\n        when {\n            a[mid] == target -> return mid\n            a[mid] < target -> l = mid + 1\n            else -> r = mid - 1\n        }\n    }\n    return -1\n}",
+  "questions": [
+   {
+    "q": "What must be true about the data for binary search?",
+    "o": [
+     "Unique values",
+     "Sorted order",
+     "Positive numbers",
+     "Stored in a linked list"
+    ],
+    "a": 1,
+    "e": "Discarding half the range is only valid if the order is known."
+   },
+   {
+    "q": "Roughly how many comparisons are needed to search 1,024 sorted items?",
+    "o": [
+     "About 10",
+     "About 32",
+     "About 512",
+     "1,024"
+    ],
+    "a": 0,
+    "e": "log₂ 1024 = 10."
+   },
+   {
+    "q": "Why write mid = l + (r - l) / 2 instead of (l + r) / 2?",
+    "o": [
+     "It is faster",
+     "It avoids integer overflow",
+     "It rounds up",
+     "It works on unsorted data"
+    ],
+    "a": 1,
+    "e": "l + r can exceed the Int maximum for large arrays."
+   },
+   {
+    "q": "Space complexity of iterative binary search?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "a": 0,
+    "e": "Only a few index variables are needed."
+   },
+   {
+    "q": "Besides finding a value, binary search can be used to:",
+    "o": [
+     "Find the first index where a condition becomes true",
+     "Sort an array",
+     "Detect cycles in a list",
+     "Count graph vertices"
+    ],
+    "a": 0,
+    "e": "Any monotonic true/false condition can be searched this way."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "recursiondp",
+  "title": "Recursion & DP",
+  "emoji": "🧩",
+  "intro": "Recursion solves a problem by calling itself on smaller versions of it, with a base case that stops the calls. Dynamic programming adds memory: when the same subproblem shows up again and again, you store its answer (memoization) or build answers bottom-up (tabulation) instead of recomputing.",
+  "keyPoints": [
+   "Every recursive function needs a base case",
+   "Overlapping subproblems plus optimal substructure signal DP",
+   "Memoization is top-down; tabulation is bottom-up",
+   "Plain recursive Fibonacci is O(2ⁿ); memoized it is O(n)"
+  ],
+  "complexity": [
+   "Naive Fibonacci|O(2ⁿ)",
+   "Memoized Fibonacci|O(n)",
+   "Climbing stairs DP|O(n)",
+   "0/1 Knapsack|O(n × W)",
+   "Call stack depth|O(depth)"
+  ],
+  "code": "// Bottom-up: ways to climb n stairs taking 1 or 2 steps\nfun climb(n: Int): Int {\n    if (n <= 2) return n\n    var a = 1; var b = 2\n    repeat(n - 2) { val c = a + b; a = b; b = c }\n    return b\n}",
+  "questions": [
+   {
+    "q": "What stops a recursive function from calling itself forever?",
+    "o": [
+     "A loop",
+     "A base case",
+     "A hash map",
+     "A queue"
+    ],
+    "a": 1,
+    "e": "The base case returns without making another recursive call."
+   },
+   {
+    "q": "Which pair of properties suggests dynamic programming?",
+    "o": [
+     "Sorted input and unique keys",
+     "Overlapping subproblems and optimal substructure",
+     "Graph cycles and weights",
+     "Contiguous memory and indices"
+    ],
+    "a": 1,
+    "e": "Reusing stored answers only helps when subproblems repeat."
+   },
+   {
+    "q": "What does memoization do?",
+    "o": [
+     "Sorts the subproblems",
+     "Caches subproblem results so each is computed once",
+     "Replaces recursion with a stack",
+     "Reduces memory use to O(1)"
+    ],
+    "a": 1,
+    "e": "A lookup replaces repeated work."
+   },
+   {
+    "q": "Time complexity of naive recursive Fibonacci?",
+    "o": [
+     "O(n)",
+     "O(n log n)",
+     "O(n²)",
+     "O(2ⁿ)"
+    ],
+    "a": 3,
+    "e": "Each call branches in two and recomputes the same values."
+   },
+   {
+    "q": "What happens when recursion goes too deep?",
+    "o": [
+     "Integer overflow only",
+     "A stack overflow",
+     "Hash collisions",
+     "Nothing, it is optimised away"
+    ],
+    "a": 1,
+    "e": "Every call adds a frame to the call stack, which has limited size."
+   }
+  ],
+  "subject": "DSA"
+ },
+ {
+  "id": "osi",
+  "subject": "CN",
+  "title": "OSI & TCP/IP Models",
+  "emoji": "🌐",
+  "intro": "Network communication is organised into layers, each with one job and a clear interface to the layers above and below. The OSI model has seven layers, while the TCP/IP model used on the internet groups them into four. Data is wrapped with a new header at every layer on the way down (encapsulation) and unwrapped on the way up.",
+  "keyPoints": [
+   "OSI layers: Physical, Data link, Network, Transport, Session, Presentation, Application",
+   "TCP/IP layers: Link, Internet, Transport, Application",
+   "Each layer adds its own header (encapsulation)",
+   "Routers work at the network layer, switches at the data link layer"
+  ],
+  "complexity": [
+   "Layer 7|Application",
+   "Layer 4|Transport (TCP, UDP)",
+   "Layer 3|Network (IP)",
+   "Layer 2|Data link (MAC)",
+   "Layer 1|Physical (bits)"
+  ],
+  "code": "Application data  -> HTTP request\nTransport         -> TCP segment  (adds port numbers)\nNetwork           -> IP packet    (adds IP addresses)\nData link         -> Ethernet frame (adds MAC addresses)\nPhysical          -> bits on the wire",
+  "questions": [
+   {
+    "q": "Which OSI layer is responsible for routing packets between networks?",
+    "o": [
+     "Network",
+     "Data link",
+     "Transport",
+     "Session"
+    ],
+    "a": 0,
+    "e": "The network layer (IP) chooses paths between networks."
+   },
+   {
+    "q": "What is a unit of data at the TCP transport layer called?",
+    "o": [
+     "Frame",
+     "Segment",
+     "Packet",
+     "Bit"
+    ],
+    "a": 1,
+    "e": "TCP data units are segments; IP has packets and Ethernet has frames."
+   },
+   {
+    "q": "Which layer adds MAC addresses?",
+    "o": [
+     "Data link",
+     "Application",
+     "Transport",
+     "Network"
+    ],
+    "a": 0,
+    "e": "Frames carry source and destination MAC addresses."
+   },
+   {
+    "q": "How many layers does the OSI model have?",
+    "o": [
+     "5",
+     "9",
+     "7",
+     "4"
+    ],
+    "a": 2,
+    "e": "Physical, Data link, Network, Transport, Session, Presentation, Application."
+   },
+   {
+    "q": "Which TCP/IP layer covers OSI's session, presentation and application layers?",
+    "o": [
+     "Internet",
+     "Link",
+     "Application",
+     "Transport"
+    ],
+    "a": 2,
+    "e": "The TCP/IP model merges the top three OSI layers into one."
+   }
+  ]
+ },
+ {
+  "id": "tcpudp",
+  "subject": "CN",
+  "title": "TCP vs UDP",
+  "emoji": "📡",
+  "intro": "TCP and UDP are the two main transport protocols. TCP is connection-oriented: it sets up a connection, numbers every byte, retransmits losses and controls flow and congestion, so data arrives complete and in order. UDP is connectionless: it simply sends datagrams, with far less overhead but no delivery guarantee.",
+  "keyPoints": [
+   "TCP is reliable and ordered; UDP is best effort",
+   "TCP uses a three-way handshake to open a connection",
+   "UDP has lower latency and a smaller header",
+   "Flow control (sliding window) protects the receiver; congestion control protects the network"
+  ],
+  "complexity": [
+   "TCP open|3-way handshake",
+   "TCP close|FIN and ACK exchange",
+   "UDP header|8 bytes",
+   "TCP header|20 bytes or more",
+   "UDP is used by|DNS, VoIP, streaming"
+  ],
+  "code": "Client -> Server : SYN\nServer -> Client : SYN, ACK\nClient -> Server : ACK      (connection established)",
+  "questions": [
+   {
+    "q": "Which packets form the TCP three-way handshake?",
+    "o": [
+     "SYN, FIN, ACK",
+     "SYN, ACK, FIN",
+     "ACK, SYN, RST",
+     "SYN, SYN-ACK, ACK"
+    ],
+    "a": 3,
+    "e": "The client sends SYN, the server replies SYN-ACK, the client answers ACK."
+   },
+   {
+    "q": "Which protocol does not guarantee delivery or ordering?",
+    "o": [
+     "TCP",
+     "UDP",
+     "HTTP",
+     "FTP"
+    ],
+    "a": 1,
+    "e": "UDP is connectionless and best effort."
+   },
+   {
+    "q": "Why is UDP preferred for live video calls?",
+    "o": [
+     "It encrypts data",
+     "It uses larger headers",
+     "It guarantees order",
+     "Lower latency, as there are no retransmission delays"
+    ],
+    "a": 3,
+    "e": "A late packet is useless in a live call, so retransmission wastes time."
+   },
+   {
+    "q": "What does TCP use to avoid overwhelming the receiver?",
+    "o": [
+     "Subnet masks",
+     "ARP",
+     "DNS caching",
+     "Flow control with a sliding window"
+    ],
+    "a": 3,
+    "e": "The receiver advertises how much data it can accept."
+   },
+   {
+    "q": "What does the TCP RST flag indicate?",
+    "o": [
+     "Name resolution",
+     "The connection is reset or refused",
+     "Retransmission",
+     "Normal close"
+    ],
+    "a": 1,
+    "e": "RST aborts a connection immediately."
+   }
+  ]
+ },
+ {
+  "id": "ipaddr",
+  "subject": "CN",
+  "title": "IP Addressing & Subnetting",
+  "emoji": "🧭",
+  "intro": "Every device on an IP network needs an address. IPv4 addresses are 32 bits, written as four decimal bytes, and IPv6 addresses are 128 bits. A subnet mask (or CIDR prefix) splits the address into a network part and a host part, which decides how many hosts a network can hold.",
+  "keyPoints": [
+   "IPv4 uses 32 bits, IPv6 uses 128 bits",
+   "CIDR notation /n means n network bits",
+   "Usable hosts in a subnet = 2^h - 2 for h host bits",
+   "Private ranges are not routed on the public internet"
+  ],
+  "complexity": [
+   "/24 mask|255.255.255.0",
+   "/24 usable hosts|254",
+   "IPv6 size|128 bits",
+   "Private ranges|10/8, 172.16/12, 192.168/16",
+   "DNS|Name to IP address"
+  ],
+  "code": "fun usableHosts(prefix: Int): Long {\n    val hostBits = 32 - prefix\n    return (1L shl hostBits) - 2   // minus network and broadcast\n}\n// usableHosts(24) = 254",
+  "questions": [
+   {
+    "q": "How many usable host addresses does a /24 network have?",
+    "o": [
+     "254",
+     "256",
+     "255",
+     "252"
+    ],
+    "a": 0,
+    "e": "2^8 - 2 = 254; the network and broadcast addresses are reserved."
+   },
+   {
+    "q": "How many bits are in an IPv6 address?",
+    "o": [
+     "256",
+     "128",
+     "64",
+     "32"
+    ],
+    "a": 1,
+    "e": "IPv6 expands the address space from 32 to 128 bits."
+   },
+   {
+    "q": "Which is a private IPv4 address?",
+    "o": [
+     "200.10.10.1",
+     "172.16.5.4",
+     "8.8.8.8",
+     "172.32.0.1"
+    ],
+    "a": 1,
+    "e": "The private block 172.16.0.0/12 spans 172.16 to 172.31."
+   },
+   {
+    "q": "Which CIDR prefix matches the mask 255.255.255.0?",
+    "o": [
+     "/32",
+     "/16",
+     "/8",
+     "/24"
+    ],
+    "a": 3,
+    "e": "Three full bytes of 1s is 24 network bits."
+   },
+   {
+    "q": "Which service translates a domain name into an IP address?",
+    "o": [
+     "DHCP",
+     "DNS",
+     "ARP",
+     "ICMP"
+    ],
+    "a": 1,
+    "e": "The Domain Name System maps names to addresses."
+   }
+  ]
+ },
+ {
+  "id": "http",
+  "subject": "CN",
+  "title": "HTTP & HTTPS",
+  "emoji": "🔒",
+  "intro": "HTTP is the request and response protocol of the web. A client sends a method, a path and headers, and the server replies with a status code, headers and a body. HTTPS is HTTP carried inside TLS, which adds encryption, integrity and server authentication. HTTP itself is stateless, so sessions are built with cookies or tokens.",
+  "keyPoints": [
+   "Common methods: GET, POST, PUT, DELETE",
+   "Status classes: 2xx success, 3xx redirect, 4xx client error, 5xx server error",
+   "HTTPS = HTTP over TLS",
+   "HTTP is stateless; cookies and tokens carry session state"
+  ],
+  "complexity": [
+   "HTTP port|80",
+   "HTTPS port|443",
+   "GET|Read a resource",
+   "404|Not found",
+   "500|Server error"
+  ],
+  "code": "GET /index.html HTTP/1.1\nHost: example.com\nAccept: text/html\n\nHTTP/1.1 200 OK\nContent-Type: text/html",
+  "questions": [
+   {
+    "q": "What is the default port of HTTPS?",
+    "o": [
+     "8080",
+     "443",
+     "80",
+     "21"
+    ],
+    "a": 1,
+    "e": "HTTP uses 80 and HTTPS uses 443."
+   },
+   {
+    "q": "Which status code means a resource was not found?",
+    "o": [
+     "200",
+     "500",
+     "404",
+     "301"
+    ],
+    "a": 2,
+    "e": "404 is a client error: the server has no such resource."
+   },
+   {
+    "q": "Which HTTP method is used to read data and is idempotent?",
+    "o": [
+     "PATCH",
+     "CONNECT",
+     "POST",
+     "GET"
+    ],
+    "a": 3,
+    "e": "Repeating a GET does not change server state."
+   },
+   {
+    "q": "What does HTTPS add over HTTP?",
+    "o": [
+     "Stateful sessions",
+     "Encryption and authentication using TLS",
+     "Faster routing",
+     "Larger packets"
+    ],
+    "a": 1,
+    "e": "TLS protects confidentiality and integrity."
+   },
+   {
+    "q": "Why is HTTP called stateless?",
+    "o": [
+     "It uses UDP",
+     "It needs cookies to work",
+     "It cannot carry bodies",
+     "Each request is independent and the server keeps no memory of earlier ones by default"
+    ],
+    "a": 3,
+    "e": "State must be added on top, for example with cookies."
+   }
+  ]
+ },
+ {
+  "id": "oop_pillars",
+  "subject": "OOP",
+  "title": "OOP Pillars",
+  "emoji": "🧱",
+  "intro": "Object-oriented programming organises code around objects that combine data and behaviour. Four ideas underpin it: encapsulation hides internal state behind methods, abstraction exposes only what a user needs, inheritance lets a class reuse another, and polymorphism lets one interface have many implementations.",
+  "keyPoints": [
+   "Encapsulation: keep fields private, expose methods",
+   "Abstraction: show essentials, hide details",
+   "Inheritance models an is-a relationship",
+   "Polymorphism: same call, different behaviour at run time"
+  ],
+  "complexity": [
+   "Encapsulation|Hide data behind methods",
+   "Abstraction|Expose only what is needed",
+   "Inheritance|Reuse through is-a",
+   "Polymorphism|One interface, many forms"
+  ],
+  "code": "abstract class Shape { abstract fun area(): Double }\nclass Circle(val r: Double) : Shape() { override fun area() = Math.PI * r * r }\nclass Square(val s: Double) : Shape() { override fun area() = s * s }\n\nval shapes: List<Shape> = listOf(Circle(1.0), Square(2.0))\nshapes.forEach { println(it.area()) }   // runtime polymorphism",
+  "questions": [
+   {
+    "q": "Which principle hides internal state and exposes it only through methods?",
+    "o": [
+     "Composition",
+     "Polymorphism",
+     "Encapsulation",
+     "Inheritance"
+    ],
+    "a": 2,
+    "e": "Private fields with public methods protect an object's invariants."
+   },
+   {
+    "q": "A subclass supplying its own version of a parent's method is called:",
+    "o": [
+     "Overriding",
+     "Shadowing",
+     "Overloading",
+     "Chaining"
+    ],
+    "a": 0,
+    "e": "Overriding replaces inherited behaviour with the same signature."
+   },
+   {
+    "q": "Which is an example of compile-time polymorphism?",
+    "o": [
+     "Method overriding",
+     "Virtual functions",
+     "Method overloading",
+     "Interface dispatch"
+    ],
+    "a": 2,
+    "e": "Overloads are resolved by the compiler from the argument types."
+   },
+   {
+    "q": "Abstraction is best described as:",
+    "o": [
+     "Storing objects in a database",
+     "Showing only essential details and hiding the rest",
+     "Copying code between classes",
+     "Running code on several threads"
+    ],
+    "a": 1,
+    "e": "Users depend on what an object does, not how."
+   },
+   {
+    "q": "Inheritance models which relationship?",
+    "o": [
+     "part-of",
+     "is-a",
+     "has-a",
+     "uses-a"
+    ],
+    "a": 1,
+    "e": "A Circle is a Shape."
+   }
+  ]
+ },
+ {
+  "id": "oop_class",
+  "subject": "OOP",
+  "title": "Classes, Interfaces & Abstract Classes",
+  "emoji": "🏗️",
+  "intro": "A class is a blueprint for objects. An interface declares a contract that implementing classes must fulfil, and an abstract class can mix declared contracts with shared state and partial implementation. Java and Kotlin allow a class to extend only one class but implement many interfaces.",
+  "keyPoints": [
+   "A constructor initialises a new object",
+   "Abstract classes cannot be instantiated",
+   "A class can implement multiple interfaces",
+   "this refers to the current object"
+  ],
+  "complexity": [
+   "Interface|Contract, no instance state",
+   "Abstract class|Partial implementation and state",
+   "Multiple inheritance|Classes no, interfaces yes",
+   "Constructor|Initialises an object"
+  ],
+  "code": "interface Drivable { fun drive() }\nabstract class Vehicle(val name: String) {\n    abstract fun fuel(): String\n}\nclass Car(name: String) : Vehicle(name), Drivable {\n    override fun fuel() = \"Petrol\"\n    override fun drive() = println(\"$name is driving\")\n}",
+  "questions": [
+   {
+    "q": "Can a class extend more than one class in Java or Kotlin?",
+    "o": [
+     "Yes, always",
+     "Only abstract ones",
+     "No, only one class but many interfaces",
+     "Only inside the same package"
+    ],
+    "a": 2,
+    "e": "Multiple class inheritance is avoided to prevent the diamond problem."
+   },
+   {
+    "q": "Can an abstract class be instantiated directly?",
+    "o": [
+     "Only in Kotlin",
+     "No",
+     "Only with a constructor",
+     "Yes"
+    ],
+    "a": 1,
+    "e": "It must be subclassed first."
+   },
+   {
+    "q": "Which statement about interfaces is true?",
+    "o": [
+     "Interfaces replace constructors",
+     "An interface can hold instance fields in Java",
+     "A class cannot implement an interface",
+     "A class can implement several interfaces"
+    ],
+    "a": 3,
+    "e": "Interfaces are the way to get multiple type inheritance."
+   },
+   {
+    "q": "What is the purpose of a constructor?",
+    "o": [
+     "Destroy an object",
+     "Copy a class",
+     "Initialise a newly created object",
+     "Declare an interface"
+    ],
+    "a": 2,
+    "e": "It runs when the object is created."
+   },
+   {
+    "q": "What does this refer to inside an instance method?",
+    "o": [
+     "The parent class",
+     "The current object",
+     "The package",
+     "The main thread"
+    ],
+    "a": 1,
+    "e": "It lets code reach the current instance's members."
+   }
+  ]
+ },
+ {
+  "id": "oop_solid",
+  "subject": "OOP",
+  "title": "SOLID Principles",
+  "emoji": "🧩",
+  "intro": "SOLID is a set of five design principles that keep object-oriented code easy to change. They push you toward small focused classes, extension without modification, substitutable subtypes, narrow interfaces, and dependence on abstractions instead of concrete classes.",
+  "keyPoints": [
+   "S: a class should have one reason to change",
+   "O: open for extension, closed for modification",
+   "L: subtypes must be usable wherever the base type is",
+   "I: prefer small, specific interfaces; D: depend on abstractions"
+  ],
+  "complexity": [
+   "S|Single responsibility",
+   "O|Open / closed",
+   "L|Liskov substitution",
+   "I|Interface segregation",
+   "D|Dependency inversion"
+  ],
+  "code": "interface Notifier { fun send(msg: String) }\nclass EmailNotifier : Notifier { override fun send(msg: String) { /* ... */ } }\n\nclass OrderService(private val notifier: Notifier) {   // depends on an abstraction\n    fun placeOrder() = notifier.send(\"Order placed\")\n}",
+  "questions": [
+   {
+    "q": "What does the S in SOLID stand for?",
+    "o": [
+     "Single responsibility",
+     "Subclassing",
+     "Stateless design",
+     "Static typing"
+    ],
+    "a": 0,
+    "e": "A class should have a single reason to change."
+   },
+   {
+    "q": "The open/closed principle says entities should be:",
+    "o": [
+     "Open source only",
+     "Always final",
+     "Open for modification, closed for use",
+     "Open for extension, closed for modification"
+    ],
+    "a": 3,
+    "e": "Add behaviour by adding code, not by editing tested code."
+   },
+   {
+    "q": "Liskov substitution requires that:",
+    "o": [
+     "Interfaces have one method",
+     "All objects are immutable",
+     "Subtypes can replace their base types without breaking behaviour",
+     "Classes have only one method"
+    ],
+    "a": 2,
+    "e": "Code written for the base type must keep working."
+   },
+   {
+    "q": "Dependency inversion encourages depending on:",
+    "o": [
+     "Concrete classes",
+     "Static methods",
+     "Abstractions",
+     "Global variables"
+    ],
+    "a": 2,
+    "e": "High-level code should not depend on low-level details."
+   },
+   {
+    "q": "Interface segregation prefers:",
+    "o": [
+     "No interfaces",
+     "Many small, specific interfaces",
+     "Only abstract classes",
+     "One large interface"
+    ],
+    "a": 1,
+    "e": "Clients should not depend on methods they do not use."
+   }
+  ]
+ },
+ {
+  "id": "oop_patterns",
+  "subject": "OOP",
+  "title": "Design Patterns Basics",
+  "emoji": "🎨",
+  "intro": "Design patterns are reusable solutions to common design problems. Creational patterns such as Singleton and Factory control how objects are made, structural patterns such as Adapter arrange classes, and behavioural patterns such as Observer and Strategy describe how objects interact.",
+  "keyPoints": [
+   "Singleton: exactly one instance",
+   "Factory: create objects without naming the concrete class",
+   "Observer: subscribers are notified of changes",
+   "Strategy: swap algorithms at run time"
+  ],
+  "complexity": [
+   "Singleton|One instance",
+   "Factory|Hides object creation",
+   "Observer|Publish and subscribe",
+   "Strategy|Interchangeable algorithms"
+  ],
+  "code": "object Logger {                    // Singleton in Kotlin\n    fun log(msg: String) = println(msg)\n}\n\nfun interface Strategy { fun apply(x: Int): Int }\nval double = Strategy { it * 2 }\nval square = Strategy { it * it }",
+  "questions": [
+   {
+    "q": "Which pattern ensures a class has only one instance?",
+    "o": [
+     "Factory",
+     "Observer",
+     "Strategy",
+     "Singleton"
+    ],
+    "a": 3,
+    "e": "It provides a single global access point."
+   },
+   {
+    "q": "Which pattern lets many objects react when one object changes?",
+    "o": [
+     "Adapter",
+     "Observer",
+     "Singleton",
+     "Builder"
+    ],
+    "a": 1,
+    "e": "Subscribers are notified automatically."
+   },
+   {
+    "q": "The Strategy pattern is used to:",
+    "o": [
+     "Swap interchangeable algorithms at run time",
+     "Hide a subsystem",
+     "Create a single object",
+     "Convert one interface to another"
+    ],
+    "a": 0,
+    "e": "The caller chooses which algorithm object to use."
+   },
+   {
+    "q": "A factory method is mainly used to:",
+    "o": [
+     "Destroy objects",
+     "Cache results",
+     "Encrypt data",
+     "Create objects without exposing the concrete class"
+    ],
+    "a": 3,
+    "e": "Callers depend on the abstraction, not the implementation."
+   },
+   {
+    "q": "Which Kotlin keyword declares a singleton?",
+    "o": [
+     "companion",
+     "object",
+     "single",
+     "static"
+    ],
+    "a": 1,
+    "e": "An object declaration creates exactly one instance."
+   }
+  ]
+ },
+ {
+  "id": "os_process",
+  "subject": "OS",
+  "title": "Processes & Threads",
+  "emoji": "⚙️",
+  "intro": "A process is a program in execution with its own address space and resources. A thread is a unit of execution inside a process, and threads of one process share its memory and open files. The operating system tracks each process in a process control block and switches the CPU between them with context switches.",
+  "keyPoints": [
+   "A process has its own address space; threads share it",
+   "The PCB stores state, registers and scheduling data",
+   "States: New, Ready, Running, Waiting, Terminated",
+   "Threads are cheaper to create and switch than processes"
+  ],
+  "complexity": [
+   "Process|Own address space",
+   "Thread|Shares process memory",
+   "Context switch|Save and restore CPU state",
+   "PCB|Process control block"
+  ],
+  "code": "val t = Thread { println(\"running in a new thread\") }\nt.start()\nt.join()      // wait for the thread to finish",
+  "questions": [
+   {
+    "q": "What do threads of the same process share?",
+    "o": [
+     "Program counter",
+     "Stack",
+     "Registers",
+     "Address space and open files"
+    ],
+    "a": 3,
+    "e": "Each thread has its own stack, registers and program counter."
+   },
+   {
+    "q": "What does the OS use to store information about a process?",
+    "o": [
+     "Process control block",
+     "Page table",
+     "Semaphore",
+     "Inode"
+    ],
+    "a": 0,
+    "e": "The PCB holds state, registers and accounting data."
+   },
+   {
+    "q": "Which is NOT a standard process state?",
+    "o": [
+     "Compiling",
+     "Waiting",
+     "Running",
+     "Ready"
+    ],
+    "a": 0,
+    "e": "Compiling is not an OS process state."
+   },
+   {
+    "q": "What is a context switch?",
+    "o": [
+     "Swapping disks",
+     "Saving one process's state and loading another's",
+     "Resetting RAM",
+     "Compiling code"
+    ],
+    "a": 1,
+    "e": "It lets the CPU be shared between processes."
+   },
+   {
+    "q": "Why are threads lighter than processes?",
+    "o": [
+     "They never block",
+     "They share memory, so creation and switching cost less",
+     "They only run in the kernel",
+     "They use no CPU"
+    ],
+    "a": 1,
+    "e": "No new address space has to be set up."
+   }
+  ]
+ },
+ {
+  "id": "os_sched",
+  "subject": "OS",
+  "title": "CPU Scheduling",
+  "emoji": "⏳",
+  "intro": "The scheduler decides which ready process gets the CPU next. Good scheduling balances throughput, waiting time, response time and fairness. First-come first-served is simple but can make short jobs wait behind long ones, shortest-job-first minimises average waiting time, and round robin gives each process a fixed time quantum.",
+  "keyPoints": [
+   "FCFS is non-preemptive and suffers from the convoy effect",
+   "SJF gives the minimum average waiting time",
+   "Round robin uses a time quantum and is preemptive",
+   "Priority scheduling can starve low-priority jobs; aging fixes it"
+  ],
+  "complexity": [
+   "FCFS|Simple, convoy effect",
+   "SJF|Minimum average wait",
+   "Round robin|Time quantum",
+   "Priority|Starvation risk, use aging"
+  ],
+  "code": "Bursts: P1 = 6, P2 = 8, P3 = 3   (FCFS order)\nWaiting: P1 = 0, P2 = 6, P3 = 14\nAverage = (0 + 6 + 14) / 3 = 6.67",
+  "questions": [
+   {
+    "q": "Which algorithm gives the minimum average waiting time for known bursts?",
+    "o": [
+     "Priority scheduling",
+     "Shortest job first",
+     "Round robin",
+     "FCFS"
+    ],
+    "a": 1,
+    "e": "Running short jobs first reduces total waiting."
+   },
+   {
+    "q": "The convoy effect is associated with:",
+    "o": [
+     "Multilevel queues",
+     "FCFS",
+     "Preemptive SJF",
+     "Round robin"
+    ],
+    "a": 1,
+    "e": "Short processes queue behind one long process."
+   },
+   {
+    "q": "Starvation in priority scheduling is solved by:",
+    "o": [
+     "Spooling",
+     "Aging",
+     "Paging",
+     "Swapping"
+    ],
+    "a": 1,
+    "e": "Waiting processes gradually gain priority."
+   },
+   {
+    "q": "Round robin relies on a:",
+    "o": [
+     "Priority queue",
+     "Stack",
+     "Time quantum",
+     "Disk head"
+    ],
+    "a": 2,
+    "e": "Each process runs for at most one quantum before being preempted."
+   },
+   {
+    "q": "In the FCFS example (bursts 6, 8, 3), what is P3's waiting time?",
+    "o": [
+     "8",
+     "6",
+     "17",
+     "14"
+    ],
+    "a": 3,
+    "e": "P3 waits for P1 and P2: 6 + 8 = 14."
+   }
+  ]
+ },
+ {
+  "id": "os_sync",
+  "subject": "OS",
+  "title": "Deadlocks & Synchronisation",
+  "emoji": "🚦",
+  "intro": "When several threads touch shared data, the result can depend on timing, which is called a race condition. Locks, mutexes and semaphores enforce mutual exclusion over a critical section. Misusing them can cause deadlock, where processes wait on each other forever. Deadlock needs four conditions at once: mutual exclusion, hold and wait, no preemption and circular wait.",
+  "keyPoints": [
+   "Critical sections need mutual exclusion",
+   "A semaphore is a counter; a binary semaphore behaves like a mutex",
+   "Deadlock needs all four Coffman conditions",
+   "Breaking any one condition prevents deadlock"
+  ],
+  "complexity": [
+   "Mutex|Mutual exclusion lock",
+   "Semaphore|Counter for shared resources",
+   "Coffman conditions|Four, all needed",
+   "Deadlock|Circular wait for resources"
+  ],
+  "code": "var counter = 0\nval lock = Any()\nfun increment() = synchronized(lock) { counter++ }   // avoids a race condition",
+  "questions": [
+   {
+    "q": "How many necessary conditions must hold for a deadlock?",
+    "o": [
+     "4",
+     "5",
+     "3",
+     "2"
+    ],
+    "a": 0,
+    "e": "Mutual exclusion, hold and wait, no preemption and circular wait."
+   },
+   {
+    "q": "Which is NOT a Coffman condition?",
+    "o": [
+     "Time slicing",
+     "Circular wait",
+     "Mutual exclusion",
+     "Hold and wait"
+    ],
+    "a": 0,
+    "e": "Time slicing is a scheduling technique."
+   },
+   {
+    "q": "A race condition occurs when:",
+    "o": [
+     "Two processes never run",
+     "The outcome depends on the timing of concurrent access to shared data",
+     "The CPU is idle",
+     "A process ends early"
+    ],
+    "a": 1,
+    "e": "Unsynchronised access makes results unpredictable."
+   },
+   {
+    "q": "A binary semaphore is most similar to a:",
+    "o": [
+     "Page table",
+     "Heap",
+     "Cache",
+     "Mutex"
+    ],
+    "a": 3,
+    "e": "Both allow only one holder at a time."
+   },
+   {
+    "q": "Which strategy prevents deadlock by breaking circular wait?",
+    "o": [
+     "Adding more RAM",
+     "Requesting resources in a fixed order",
+     "Using more threads",
+     "Disabling interrupts"
+    ],
+    "a": 1,
+    "e": "A global ordering makes a cycle of waits impossible."
+   }
+  ]
+ },
+ {
+  "id": "os_memory",
+  "subject": "OS",
+  "title": "Memory Management & Paging",
+  "emoji": "🧠",
+  "intro": "Virtual memory lets each process see its own large address space. Paging splits memory into fixed-size pages and frames, and a page table maps logical pages to physical frames. If a needed page is not in RAM a page fault occurs and the OS loads it, evicting another page by a replacement policy such as LRU.",
+  "keyPoints": [
+   "Paging removes external fragmentation",
+   "Logical address = page number and offset",
+   "A page fault loads a missing page from disk",
+   "Thrashing means too much time spent swapping"
+  ],
+  "complexity": [
+   "Paging|Fixed-size blocks",
+   "Page fault|Page not in RAM",
+   "Thrashing|Constant swapping",
+   "LRU|Evict least recently used"
+  ],
+  "code": "Page size = 4 KB (4096 bytes)\nLogical address 8200:\n  page   = 8200 / 4096 = 2\n  offset = 8200 mod 4096 = 8\nPhysical address = frame(2) * 4096 + 8",
+  "questions": [
+   {
+    "q": "Paging eliminates which kind of fragmentation?",
+    "o": [
+     "Internal fragmentation",
+     "Neither",
+     "External fragmentation",
+     "Both kinds"
+    ],
+    "a": 2,
+    "e": "Fixed-size frames remove external gaps, though internal waste remains."
+   },
+   {
+    "q": "What is a page fault?",
+    "o": [
+     "A syntax error",
+     "A disk error",
+     "A deadlock",
+     "Accessing a page that is not currently in main memory"
+    ],
+    "a": 3,
+    "e": "The OS must bring the page in from disk."
+   },
+   {
+    "q": "Thrashing happens when:",
+    "o": [
+     "The disk is empty",
+     "The system spends most of its time swapping pages",
+     "The CPU is too fast",
+     "There are too few processes"
+    ],
+    "a": 1,
+    "e": "Too little RAM for the working sets causes constant faults."
+   },
+   {
+    "q": "Which algorithm evicts the page unused for the longest time?",
+    "o": [
+     "FIFO",
+     "Random",
+     "Round robin",
+     "LRU"
+    ],
+    "a": 3,
+    "e": "Least recently used."
+   },
+   {
+    "q": "With 4 KB pages, logical address 8200 lies in which page?",
+    "o": [
+     "Page 4",
+     "Page 2",
+     "Page 1",
+     "Page 3"
+    ],
+    "a": 1,
+    "e": "8200 / 4096 = 2 with remainder 8."
+   }
+  ]
+ },
+ {
+  "id": "dbms_sql",
+  "subject": "DBMS",
+  "title": "SQL Essentials",
+  "emoji": "🗄️",
+  "intro": "SQL is the standard language for relational databases. SELECT reads rows, WHERE filters them, JOIN combines tables on matching columns, GROUP BY aggregates rows into groups, and HAVING filters those groups. Knowing the order in which clauses are applied is a common interview question.",
+  "keyPoints": [
+   "Order of evaluation: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY",
+   "INNER JOIN keeps matches only; LEFT JOIN keeps every left row",
+   "WHERE filters rows, HAVING filters groups",
+   "DELETE removes rows, TRUNCATE empties a table, DROP removes it"
+  ],
+  "complexity": [
+   "INNER JOIN|Matching rows only",
+   "LEFT JOIN|All left rows plus matches",
+   "GROUP BY|Aggregate per group",
+   "HAVING|Filter groups",
+   "WHERE|Filter rows"
+  ],
+  "code": "SELECT d.name, COUNT(*) AS employees\nFROM employee e\nJOIN department d ON d.id = e.dept_id\nGROUP BY d.name\nHAVING COUNT(*) > 5\nORDER BY employees DESC;",
+  "questions": [
+   {
+    "q": "Which clause filters groups after aggregation?",
+    "o": [
+     "ORDER BY",
+     "LIMIT",
+     "WHERE",
+     "HAVING"
+    ],
+    "a": 3,
+    "e": "WHERE runs before grouping, HAVING after it."
+   },
+   {
+    "q": "Which join returns all rows from the left table even without a match?",
+    "o": [
+     "CROSS JOIN",
+     "LEFT JOIN",
+     "INNER JOIN",
+     "SELF JOIN"
+    ],
+    "a": 1,
+    "e": "Unmatched right-side columns are NULL."
+   },
+   {
+    "q": "What does COUNT(*) return?",
+    "o": [
+     "The sum of values",
+     "The number of columns",
+     "The largest value",
+     "The number of rows"
+    ],
+    "a": 3,
+    "e": "It counts rows in each group or table."
+   },
+   {
+    "q": "Which statement removes a table and its structure entirely?",
+    "o": [
+     "DROP",
+     "DELETE",
+     "UPDATE",
+     "TRUNCATE"
+    ],
+    "a": 0,
+    "e": "DROP deletes the table definition as well as its data."
+   },
+   {
+    "q": "When is the WHERE clause applied?",
+    "o": [
+     "After grouping",
+     "Only to joins",
+     "Only to keys",
+     "Before grouping"
+    ],
+    "a": 3,
+    "e": "It filters individual rows first."
+   }
+  ]
+ },
+ {
+  "id": "dbms_norm",
+  "subject": "DBMS",
+  "title": "Normalisation & Keys",
+  "emoji": "🔑",
+  "intro": "Normalisation organises tables to reduce redundancy and update anomalies. First normal form requires atomic values, second normal form removes partial dependencies on part of a composite key, and third normal form removes transitive dependencies. Keys identify rows: a candidate key is a minimal unique set of columns, one of which is chosen as the primary key.",
+  "keyPoints": [
+   "1NF: atomic values, no repeating groups",
+   "2NF: no partial dependency on part of a key",
+   "3NF: no transitive dependency between non-key attributes",
+   "A foreign key references a primary key in another table"
+  ],
+  "complexity": [
+   "1NF|Atomic values",
+   "2NF|No partial dependency",
+   "3NF|No transitive dependency",
+   "BCNF|Every determinant is a candidate key",
+   "Primary key|Unique and not null"
+  ],
+  "code": "Student(id, name, course_id, course_name)   -- course_name depends on course_id\n\nsplit into:\nStudent(id, name, course_id)\nCourse(course_id, course_name)              -- removes the transitive dependency (3NF)",
+  "questions": [
+   {
+    "q": "First normal form requires:",
+    "o": [
+     "Only one table",
+     "No foreign keys",
+     "Atomic column values",
+     "An index on every column"
+    ],
+    "a": 2,
+    "e": "Each cell holds a single value."
+   },
+   {
+    "q": "Second normal form removes:",
+    "o": [
+     "Transitive dependencies",
+     "Foreign keys",
+     "Partial dependencies",
+     "Multivalued attributes"
+    ],
+    "a": 2,
+    "e": "Non-key columns must depend on the whole key."
+   },
+   {
+    "q": "A foreign key:",
+    "o": [
+     "Replaces indexes",
+     "Must be NULL",
+     "Is always unique",
+     "References a primary key in another table"
+    ],
+    "a": 3,
+    "e": "It enforces referential integrity."
+   },
+   {
+    "q": "A candidate key is:",
+    "o": [
+     "Any column",
+     "A view",
+     "A column with NULLs",
+     "A minimal set of attributes that uniquely identifies a row"
+    ],
+    "a": 3,
+    "e": "One candidate key is chosen as the primary key."
+   },
+   {
+    "q": "Transitive dependencies are removed in:",
+    "o": [
+     "None of them",
+     "3NF",
+     "1NF",
+     "2NF"
+    ],
+    "a": 1,
+    "e": "Third normal form removes them."
+   }
+  ]
+ },
+ {
+  "id": "dbms_tx",
+  "subject": "DBMS",
+  "title": "Transactions & ACID",
+  "emoji": "🔁",
+  "intro": "A transaction is a group of operations that must succeed or fail together, such as transferring money between accounts. ACID properties describe the guarantees a database gives: atomicity, consistency, isolation and durability. Isolation levels trade strictness for speed and decide which anomalies, such as dirty reads, can occur.",
+  "keyPoints": [
+   "Atomicity: all or nothing",
+   "Consistency: valid state to valid state",
+   "Isolation: concurrent transactions do not interfere",
+   "Durability: committed data survives crashes"
+  ],
+  "complexity": [
+   "Atomicity|All or nothing",
+   "Consistency|Rules always hold",
+   "Isolation|No interference",
+   "Durability|Survives a crash",
+   "COMMIT / ROLLBACK|Save or undo"
+  ],
+  "code": "BEGIN;\nUPDATE account SET balance = balance - 500 WHERE id = 1;\nUPDATE account SET balance = balance + 500 WHERE id = 2;\nCOMMIT;            -- or ROLLBACK if anything fails",
+  "questions": [
+   {
+    "q": "In ACID, what does the A stand for?",
+    "o": [
+     "Authority",
+     "Availability",
+     "Atomicity",
+     "Aggregation"
+    ],
+    "a": 2,
+    "e": "A transaction is applied completely or not at all."
+   },
+   {
+    "q": "Durability guarantees that:",
+    "o": [
+     "Data is encrypted",
+     "Rows are unique",
+     "Transactions run faster",
+     "Committed changes survive a crash"
+    ],
+    "a": 3,
+    "e": "Changes are persisted before commit is acknowledged."
+   },
+   {
+    "q": "Which problem occurs when a transaction reads another's uncommitted data?",
+    "o": [
+     "Phantom table",
+     "Dirty read",
+     "Deadlock",
+     "Lost index"
+    ],
+    "a": 1,
+    "e": "Lower isolation levels allow dirty reads."
+   },
+   {
+    "q": "What does ROLLBACK do?",
+    "o": [
+     "Saves the changes",
+     "Deletes the table",
+     "Creates an index",
+     "Undoes the changes of the current transaction"
+    ],
+    "a": 3,
+    "e": "The database returns to the state before the transaction."
+   },
+   {
+    "q": "Isolation ensures that:",
+    "o": [
+     "Keys are unique",
+     "Tables are normalised",
+     "Data is replicated",
+     "Concurrent transactions do not see each other's partial work"
+    ],
+    "a": 3,
+    "e": "Each transaction behaves as if it ran alone."
+   }
+  ]
+ },
+ {
+  "id": "dbms_index",
+  "subject": "DBMS",
+  "title": "Indexing",
+  "emoji": "📇",
+  "intro": "An index is an extra data structure that lets the database find rows without scanning the whole table. Most relational databases use B+ trees, which keep keys sorted and support both equality and range queries in logarithmic time. Indexes speed up reads but cost storage and slow down inserts and updates, so they should be chosen carefully.",
+  "keyPoints": [
+   "B+ tree indexes support equality and range queries",
+   "Hash indexes only support equality lookups",
+   "A table has one clustered index (physical order) and many non-clustered ones",
+   "More indexes mean faster reads but slower writes"
+  ],
+  "complexity": [
+   "B+ tree lookup|O(log n)",
+   "Hash index|Equality only",
+   "Clustered index|One per table",
+   "Trade-off|Faster reads, slower writes"
+  ],
+  "code": "CREATE INDEX idx_student_email ON student(email);\nEXPLAIN SELECT * FROM student WHERE email = 'a@b.com';   -- uses the index",
+  "questions": [
+   {
+    "q": "Which structure do most relational databases use for indexes?",
+    "o": [
+     "B+ tree",
+     "Queue",
+     "Linked list",
+     "Stack"
+    ],
+    "a": 0,
+    "e": "B+ trees stay balanced and are disk-friendly."
+   },
+   {
+    "q": "What is the main downside of adding many indexes?",
+    "o": [
+     "Data loss",
+     "Slower inserts and updates and more storage",
+     "Slower reads",
+     "There is no downside"
+    ],
+    "a": 1,
+    "e": "Every write must also update each index."
+   },
+   {
+    "q": "A hash index is best for:",
+    "o": [
+     "Sorting",
+     "Prefix search",
+     "Range queries",
+     "Equality lookups"
+    ],
+    "a": 3,
+    "e": "Hashing does not preserve order."
+   },
+   {
+    "q": "How many clustered indexes can a table typically have?",
+    "o": [
+     "Two",
+     "One per column",
+     "One",
+     "None"
+    ],
+    "a": 2,
+    "e": "The rows can be physically ordered in only one way."
+   },
+   {
+    "q": "What is the time complexity of a B+ tree lookup?",
+    "o": [
+     "O(n squared)",
+     "O(n)",
+     "O(1)",
+     "O(log n)"
+    ],
+    "a": 3,
+    "e": "The tree height grows logarithmically with the number of keys."
+   }
+  ]
+ }
+]
